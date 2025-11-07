@@ -1,0 +1,957 @@
+
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Vérificateur de Dimensions de Colis</title>
+    <style>
+        :root {
+  /* Primitive Color Tokens */
+  --color-white: rgba(255, 255, 255, 1);
+  --color-black: rgba(0, 0, 0, 1);
+  --color-cream-50: rgba(252, 252, 249, 1);
+  --color-cream-100: rgba(255, 255, 253, 1);
+  --color-gray-200: rgba(245, 245, 245, 1);
+  --color-gray-300: rgba(167, 169, 169, 1);
+  --color-gray-400: rgba(119, 124, 124, 1);
+  --color-slate-500: rgba(98, 108, 113, 1);
+  --color-brown-600: rgba(94, 82, 64, 1);
+  --color-charcoal-700: rgba(31, 33, 33, 1);
+  --color-charcoal-800: rgba(38, 40, 40, 1);
+  --color-slate-900: rgba(19, 52, 59, 1);
+  --color-teal-300: rgba(50, 184, 198, 1);
+  --color-teal-400: rgba(45, 166, 178, 1);
+  --color-teal-500: rgba(33, 128, 141, 1);
+  --color-teal-600: rgba(29, 116, 128, 1);
+  --color-teal-700: rgba(26, 104, 115, 1);
+  --color-teal-800: rgba(41, 150, 161, 1);
+  --color-red-400: rgba(255, 84, 89, 1);
+  --color-red-500: rgba(192, 21, 47, 1);
+  --color-orange-400: rgba(230, 129, 97, 1);
+  --color-orange-500: rgba(168, 75, 47, 1);
+
+  /* RGB versions for opacity control */
+  --color-brown-600-rgb: 94, 82, 64;
+  --color-teal-500-rgb: 33, 128, 141;
+  --color-slate-900-rgb: 19, 52, 59;
+  --color-slate-500-rgb: 98, 108, 113;
+  --color-red-500-rgb: 192, 21, 47;
+  --color-red-400-rgb: 255, 84, 89;
+  --color-orange-500-rgb: 168, 75, 47;
+  --color-orange-400-rgb: 230, 129, 97;
+
+  /* Background color tokens (Light Mode) */
+  --color-bg-1: rgba(59, 130, 246, 0.08);
+  --color-bg-2: rgba(245, 158, 11, 0.08);
+  --color-bg-3: rgba(34, 197, 94, 0.08);
+  --color-bg-4: rgba(239, 68, 68, 0.08);
+  --color-bg-5: rgba(147, 51, 234, 0.08);
+  --color-bg-6: rgba(249, 115, 22, 0.08);
+  --color-bg-7: rgba(236, 72, 153, 0.08);
+  --color-bg-8: rgba(6, 182, 212, 0.08);
+
+  /* Semantic Color Tokens (Light Mode) */
+  --color-background: var(--color-cream-50);
+  --color-surface: var(--color-cream-100);
+  --color-text: var(--color-slate-900);
+  --color-text-secondary: var(--color-slate-500);
+  --color-primary: var(--color-teal-500);
+  --color-primary-hover: var(--color-teal-600);
+  --color-primary-active: var(--color-teal-700);
+  --color-secondary: rgba(var(--color-brown-600-rgb), 0.12);
+  --color-secondary-hover: rgba(var(--color-brown-600-rgb), 0.2);
+  --color-secondary-active: rgba(var(--color-brown-600-rgb), 0.25);
+  --color-border: rgba(var(--color-brown-600-rgb), 0.2);
+  --color-btn-primary-text: var(--color-cream-50);
+  --color-card-border: rgba(var(--color-brown-600-rgb), 0.12);
+  --color-card-border-inner: rgba(var(--color-brown-600-rgb), 0.12);
+  --color-error: var(--color-red-500);
+  --color-success: var(--color-teal-500);
+  --color-warning: var(--color-orange-500);
+  --color-info: var(--color-slate-500);
+  --color-focus-ring: rgba(var(--color-teal-500-rgb), 0.4);
+  --color-select-caret: rgba(var(--color-slate-900-rgb), 0.8);
+
+  --focus-ring: 0 0 0 3px var(--color-focus-ring);
+  --focus-outline: 2px solid var(--color-primary);
+  --status-bg-opacity: 0.15;
+  --status-border-opacity: 0.25;
+
+  --color-success-rgb: 33, 128, 141;
+  --color-error-rgb: 192, 21, 47;
+  --color-warning-rgb: 168, 75, 47;
+  --color-info-rgb: 98, 108, 113;
+
+  /* Typography */
+  --font-family-base: "FKGroteskNeue", "Geist", "Inter", -apple-system,
+    BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+  --font-family-mono: "Berkeley Mono", ui-monospace, SFMono-Regular, Menlo,
+    Monaco, Consolas, monospace;
+  --font-size-xs: 11px;
+  --font-size-sm: 12px;
+  --font-size-base: 14px;
+  --font-size-md: 14px;
+  --font-size-lg: 16px;
+  --font-size-xl: 18px;
+  --font-size-2xl: 20px;
+  --font-size-3xl: 24px;
+  --font-size-4xl: 30px;
+  --font-weight-normal: 400;
+  --font-weight-medium: 500;
+  --font-weight-semibold: 550;
+  --font-weight-bold: 600;
+  --line-height-tight: 1.2;
+  --line-height-normal: 1.5;
+  --letter-spacing-tight: -0.01em;
+
+  /* Spacing */
+  --space-0: 0;
+  --space-1: 1px;
+  --space-2: 2px;
+  --space-4: 4px;
+  --space-6: 6px;
+  --space-8: 8px;
+  --space-10: 10px;
+  --space-12: 12px;
+  --space-16: 16px;
+  --space-20: 20px;
+  --space-24: 24px;
+  --space-32: 32px;
+
+  /* Border Radius */
+  --radius-sm: 6px;
+  --radius-base: 8px;
+  --radius-md: 10px;
+  --radius-lg: 12px;
+  --radius-full: 9999px;
+
+  /* Shadows */
+  --shadow-xs: 0 1px 2px rgba(0, 0, 0, 0.02);
+  --shadow-sm: 0 1px 3px rgba(0, 0, 0, 0.04), 0 1px 2px rgba(0, 0, 0, 0.02);
+  --shadow-md: 0 4px 6px -1px rgba(0, 0, 0, 0.04),
+    0 2px 4px -1px rgba(0, 0, 0, 0.02);
+  --shadow-lg: 0 10px 15px -3px rgba(0, 0, 0, 0.04),
+    0 4px 6px -2px rgba(0, 0, 0, 0.02);
+  --shadow-inset-sm: inset 0 1px 0 rgba(255, 255, 255, 0.15),
+    inset 0 -1px 0 rgba(0, 0, 0, 0.03);
+
+  /* Animation */
+  --duration-fast: 150ms;
+  --duration-normal: 250ms;
+  --ease-standard: cubic-bezier(0.16, 1, 0.3, 1);
+
+  --container-xl: 1280px;
+}
+
+@media (prefers-color-scheme: dark) {
+  :root {
+    --color-gray-400-rgb: 119, 124, 124;
+    --color-teal-300-rgb: 50, 184, 198;
+    --color-gray-300-rgb: 167, 169, 169;
+    --color-gray-200-rgb: 245, 245, 245;
+
+    --color-bg-1: rgba(29, 78, 216, 0.15);
+    --color-bg-2: rgba(180, 83, 9, 0.15);
+    --color-bg-3: rgba(21, 128, 61, 0.15);
+    --color-bg-4: rgba(185, 28, 28, 0.15);
+    --color-bg-5: rgba(107, 33, 168, 0.15);
+    --color-bg-6: rgba(194, 65, 12, 0.15);
+    --color-bg-7: rgba(190, 24, 93, 0.15);
+    --color-bg-8: rgba(8, 145, 178, 0.15);
+
+    --color-background: var(--color-charcoal-700);
+    --color-surface: var(--color-charcoal-800);
+    --color-text: var(--color-gray-200);
+    --color-text-secondary: rgba(var(--color-gray-300-rgb), 0.7);
+    --color-primary: var(--color-teal-300);
+    --color-primary-hover: var(--color-teal-400);
+    --color-primary-active: var(--color-teal-800);
+    --color-secondary: rgba(var(--color-gray-400-rgb), 0.15);
+    --color-secondary-hover: rgba(var(--color-gray-400-rgb), 0.25);
+    --color-secondary-active: rgba(var(--color-gray-400-rgb), 0.3);
+    --color-border: rgba(var(--color-gray-400-rgb), 0.3);
+    --color-error: var(--color-red-400);
+    --color-success: var(--color-teal-300);
+    --color-warning: var(--color-orange-400);
+    --color-info: var(--color-gray-300);
+    --color-focus-ring: rgba(var(--color-teal-300-rgb), 0.4);
+    --color-btn-primary-text: var(--color-slate-900);
+    --color-card-border: rgba(var(--color-gray-400-rgb), 0.2);
+    --color-card-border-inner: rgba(var(--color-gray-400-rgb), 0.15);
+    --shadow-inset-sm: inset 0 1px 0 rgba(255, 255, 255, 0.1),
+      inset 0 -1px 0 rgba(0, 0, 0, 0.15);
+
+    --color-success-rgb: var(--color-teal-300-rgb);
+    --color-error-rgb: var(--color-red-400-rgb);
+    --color-warning-rgb: var(--color-orange-400-rgb);
+    --color-info-rgb: var(--color-gray-300-rgb);
+  }
+}
+
+@font-face {
+  font-family: 'FKGroteskNeue';
+  src: url('https://r2cdn.perplexity.ai/fonts/FKGroteskNeue.woff2')
+    format('woff2');
+}
+
+* {
+  margin: 0;
+  padding: 0;
+  box-sizing: border-box;
+}
+
+html {
+  font-size: var(--font-size-base);
+  font-family: var(--font-family-base);
+  line-height: var(--line-height-normal);
+  color: var(--color-text);
+  background-color: var(--color-background);
+  -webkit-font-smoothing: antialiased;
+}
+
+body {
+  margin: 0;
+  padding: 0;
+}
+
+.container {
+  max-width: var(--container-xl);
+  margin: 0 auto;
+  padding: var(--space-24);
+}
+
+.header {
+  text-align: center;
+  margin-bottom: var(--space-32);
+}
+
+.header h1 {
+  font-size: var(--font-size-4xl);
+  font-weight: var(--font-weight-bold);
+  color: var(--color-text);
+  margin-bottom: var(--space-12);
+  letter-spacing: var(--letter-spacing-tight);
+}
+
+.header p {
+  font-size: var(--font-size-lg);
+  color: var(--color-text-secondary);
+  max-width: 600px;
+  margin: 0 auto;
+}
+
+.main-card {
+  background-color: var(--color-surface);
+  border-radius: var(--radius-lg);
+  border: 1px solid var(--color-card-border);
+  box-shadow: var(--shadow-md);
+  padding: var(--space-32);
+  margin-bottom: var(--space-24);
+}
+
+.form-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+  gap: var(--space-16);
+  margin-bottom: var(--space-24);
+}
+
+.form-group {
+  display: flex;
+  flex-direction: column;
+}
+
+.form-label {
+  display: block;
+  margin-bottom: var(--space-8);
+  font-weight: var(--font-weight-medium);
+  font-size: var(--font-size-sm);
+  color: var(--color-text);
+}
+
+.form-control {
+  display: block;
+  width: 100%;
+  padding: var(--space-12);
+  font-size: var(--font-size-md);
+  line-height: 1.5;
+  color: var(--color-text);
+  background-color: var(--color-surface);
+  border: 1px solid var(--color-border);
+  border-radius: var(--radius-base);
+  transition: border-color var(--duration-fast) var(--ease-standard),
+    box-shadow var(--duration-fast) var(--ease-standard);
+}
+
+.form-control:focus {
+  border-color: var(--color-primary);
+  outline: var(--focus-outline);
+  box-shadow: var(--focus-ring);
+}
+
+.btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  padding: var(--space-12) var(--space-24);
+  border-radius: var(--radius-base);
+  font-size: var(--font-size-lg);
+  font-weight: var(--font-weight-medium);
+  line-height: 1.5;
+  cursor: pointer;
+  transition: all var(--duration-normal) var(--ease-standard);
+  border: none;
+  text-decoration: none;
+  width: 100%;
+}
+
+.btn--primary {
+  background: var(--color-primary);
+  color: var(--color-btn-primary-text);
+}
+
+.btn--primary:hover {
+  background: var(--color-primary-hover);
+}
+
+.btn--primary:active {
+  background: var(--color-primary-active);
+}
+
+.btn:focus-visible {
+  outline: none;
+  box-shadow: var(--focus-ring);
+}
+
+.results-container {
+  display: none;
+}
+
+.results-container.show {
+  display: block;
+}
+
+.dimensions-summary {
+  background-color: var(--color-bg-1);
+  border-radius: var(--radius-base);
+  padding: var(--space-16);
+  margin-bottom: var(--space-24);
+}
+
+.dimensions-summary h3 {
+  font-size: var(--font-size-lg);
+  font-weight: var(--font-weight-semibold);
+  margin-bottom: var(--space-12);
+  color: var(--color-text);
+}
+
+.dimensions-list {
+  display: flex;
+  flex-wrap: wrap;
+  gap: var(--space-16);
+  font-size: var(--font-size-base);
+  color: var(--color-text-secondary);
+}
+
+.dimension-item {
+  display: flex;
+  align-items: center;
+  gap: var(--space-4);
+}
+
+.dimension-label {
+  font-weight: var(--font-weight-medium);
+  color: var(--color-text);
+}
+
+.transporter-results {
+  display: grid;
+  gap: var(--space-16);
+  margin-bottom: var(--space-24);
+}
+
+.transporter-card {
+  background-color: var(--color-surface);
+  border-radius: var(--radius-base);
+  border: 1px solid var(--color-card-border);
+  padding: var(--space-20);
+  transition: box-shadow var(--duration-normal) var(--ease-standard);
+}
+
+.transporter-card:hover {
+  box-shadow: var(--shadow-sm);
+}
+
+.transporter-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  margin-bottom: var(--space-16);
+}
+
+.transporter-name {
+  font-size: var(--font-size-xl);
+  font-weight: var(--font-weight-semibold);
+  color: var(--color-text);
+}
+
+.status-badge {
+  display: inline-flex;
+  align-items: center;
+  padding: var(--space-6) var(--space-12);
+  border-radius: var(--radius-full);
+  font-weight: var(--font-weight-medium);
+  font-size: var(--font-size-sm);
+  gap: var(--space-6);
+}
+
+.status-badge.success {
+  background-color: rgba(var(--color-success-rgb), var(--status-bg-opacity));
+  color: var(--color-success);
+  border: 1px solid rgba(var(--color-success-rgb), var(--status-border-opacity));
+}
+
+.status-badge.error {
+  background-color: rgba(var(--color-error-rgb), var(--status-bg-opacity));
+  color: var(--color-error);
+  border: 1px solid rgba(var(--color-error-rgb), var(--status-border-opacity));
+}
+
+.status-icon {
+  font-size: var(--font-size-lg);
+}
+
+.transporter-details {
+  color: var(--color-text-secondary);
+  font-size: var(--font-size-base);
+  line-height: 1.6;
+}
+
+.detail-item {
+  margin-bottom: var(--space-8);
+}
+
+.detail-item:last-child {
+  margin-bottom: 0;
+}
+
+.detail-label {
+  font-weight: var(--font-weight-medium);
+  color: var(--color-text);
+}
+
+.recommendations {
+  background-color: var(--color-bg-3);
+  border-radius: var(--radius-base);
+  padding: var(--space-20);
+}
+
+.recommendations h3 {
+  font-size: var(--font-size-xl);
+  font-weight: var(--font-weight-semibold);
+  margin-bottom: var(--space-12);
+  color: var(--color-text);
+}
+
+.recommendations-list {
+  list-style: none;
+  padding: 0;
+}
+
+.recommendations-list li {
+  padding: var(--space-8) 0;
+  font-size: var(--font-size-base);
+  color: var(--color-text-secondary);
+  display: flex;
+  align-items: center;
+  gap: var(--space-8);
+}
+
+.recommendations-list li::before {
+  content: "✓";
+  color: var(--color-success);
+  font-weight: var(--font-weight-bold);
+  font-size: var(--font-size-lg);
+}
+
+
+
+.section-title {
+  font-size: var(--font-size-xl);
+  font-weight: var(--font-weight-semibold);
+  margin-bottom: var(--space-20);
+  color: var(--color-text);
+}
+
+.surcharge-notice {
+  margin-top: var(--space-12);
+  padding: var(--space-12);
+  background-color: var(--color-bg-6);
+  border-radius: var(--radius-sm);
+  border-left: 3px solid var(--color-warning);
+  font-size: var(--font-size-sm);
+  color: var(--color-text);
+}
+
+.surcharge-amount {
+  font-weight: var(--font-weight-bold);
+  color: var(--color-warning);
+}
+
+
+
+.converter {
+  background-color: var(--color-surface);
+  border-radius: var(--radius-lg);
+  border: 1px solid var(--color-card-border);
+  padding: var(--space-24);
+  margin-top: var(--space-24);
+}
+
+.converter h3 {
+  font-size: var(--font-size-xl);
+  font-weight: var(--font-weight-semibold);
+  margin-bottom: var(--space-16);
+  color: var(--color-text);
+}
+
+.converter-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+  gap: var(--space-16);
+}
+
+.converter-item {
+  display: flex;
+  flex-direction: column;
+}
+
+.converter-inputs {
+  display: flex;
+  gap: var(--space-8);
+  align-items: flex-end;
+}
+
+.converter-result {
+  margin-top: var(--space-8);
+  padding: var(--space-8);
+  background-color: var(--color-bg-2);
+  border-radius: var(--radius-sm);
+  font-size: var(--font-size-sm);
+  color: var(--color-text-secondary);
+  font-weight: var(--font-weight-medium);
+}
+
+@media (max-width: 768px) {
+  .container {
+    padding: var(--space-16);
+  }
+
+  .main-card {
+    padding: var(--space-20);
+  }
+
+  .header h1 {
+    font-size: var(--font-size-3xl);
+  }
+
+
+
+  .form-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .converter-grid {
+    grid-template-columns: 1fr;
+  }
+
+  .canvas-container {
+    height: 300px;
+  }
+}
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="header">
+            <h1>Vérificateur de Colis</h1>
+            <p>Vérifiez les dimensions et surcharges applicables</p>
+        </div>
+
+        <div class="main-card">
+            <h2 class="section-title">Dimensions du colis</h2>
+            <form id="packageForm">
+                <div class="form-grid">
+                    <div class="form-group">
+                        <label for="length" class="form-label">Longueur (cm)</label>
+                        <input type="number" id="length" class="form-control" placeholder="Ex: 50" step="0.1" min="0" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="width" class="form-label">Largeur (cm)</label>
+                        <input type="number" id="width" class="form-control" placeholder="Ex: 40" step="0.1" min="0" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="height" class="form-label">Hauteur (cm)</label>
+                        <input type="number" id="height" class="form-control" placeholder="Ex: 30" step="0.1" min="0" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="weight" class="form-label">Poids (kg)</label>
+                        <input type="number" id="weight" class="form-control" placeholder="Ex: 5" step="0.1" min="0" required>
+                    </div>
+                </div>
+                <button type="submit" class="btn btn--primary">VÉRIFIER</button>
+            </form>
+        </div>
+
+        <div id="resultsContainer" class="results-container">
+            <div class="main-card">
+                <div class="dimensions-summary">
+                    <h3>Dimensions saisies</h3>
+                    <div class="dimensions-list">
+                        <div class="dimension-item">
+                            <span class="dimension-label">Longueur:</span>
+                            <span id="displayLength"></span>
+                        </div>
+                        <div class="dimension-item">
+                            <span class="dimension-label">Largeur:</span>
+                            <span id="displayWidth"></span>
+                        </div>
+                        <div class="dimension-item">
+                            <span class="dimension-label">Hauteur:</span>
+                            <span id="displayHeight"></span>
+                        </div>
+                        <div class="dimension-item">
+                            <span class="dimension-label">Poids:</span>
+                            <span id="displayWeight"></span>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="transporter-results" id="transporterResults"></div>
+
+                <div class="recommendations" id="recommendations"></div>
+            </div>
+        </div>
+
+        <div class="converter">
+            <h3>Convertisseur de dimensions</h3>
+            <div class="converter-grid">
+                <div class="converter-item">
+                    <label class="form-label">Millimètres → Centimètres</label>
+                    <div class="converter-inputs">
+                        <input type="number" id="mmInput" class="form-control" placeholder="mm" step="1" min="0">
+                    </div>
+                    <div class="converter-result" id="mmResult">Entrez une valeur</div>
+                </div>
+                <div class="converter-item">
+                    <label class="form-label">Pouces → Centimètres</label>
+                    <div class="converter-inputs">
+                        <input type="number" id="inchInput" class="form-control" placeholder="pouces" step="0.1" min="0">
+                    </div>
+                    <div class="converter-result" id="inchResult">Entrez une valeur</div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        // Transporter configuration with surcharges
+        const transporters = [
+            {
+                name: "DPD Standard",
+                type: "standard",
+                maxWeight: 31.5,
+                maxLength: 175,
+                perimeterFormula: "2*height + 2*width + length",
+                maxPerimeter: 300,
+                longSurchargeThreshold: 140,
+                longSurchargeCost: 6.20,
+                overweightSurcharge: 50.20
+            },
+            {
+                name: "DPD Point Relais",
+                type: "relais",
+                maxWeight: 20,
+                maxLength: 100,
+                perimeterFormula: "2*height + 2*width + length",
+                maxPerimeter: 200,
+                overweightSurcharge: 50.20
+            },
+            {
+                name: "GLS",
+                type: "gls",
+                maxWeight: 30,
+                maxLength: 200,
+                maxWidth: 80,
+                maxHeight: 60,
+                perimeterFormula: "2*height + 2*width + length",
+                maxPerimeter: 300,
+                oversizeSurcharge: 50.00
+            },
+            {
+                name: "Mondial Relay Point Relais",
+                type: "mondialrelay_relais",
+                maxWeight: 30,
+                maxLength: 120,
+                sumFormula: "length + width + height",
+                maxSum: 150
+            },
+            {
+                name: "Mondial Relay Locker",
+                type: "mondialrelay_locker",
+                maxWeight: 25,
+                maxLength: 64,
+                maxWidth: 41,
+                maxHeight: 38
+            }
+        ];
+
+
+
+        // Form handling
+        document.getElementById('packageForm').addEventListener('submit', function(e) {
+            e.preventDefault();
+            
+            const length = parseFloat(document.getElementById('length').value);
+            const width = parseFloat(document.getElementById('width').value);
+            const height = parseFloat(document.getElementById('height').value);
+            const weight = parseFloat(document.getElementById('weight').value);
+
+            if (isNaN(length) || isNaN(width) || isNaN(height) || isNaN(weight)) {
+                alert('Veuillez remplir tous les champs avec des valeurs valides.');
+                return;
+            }
+
+            displayResults(length, width, height, weight);
+        });
+
+        function displayResults(length, width, height, weight) {
+            // Display dimensions
+            document.getElementById('displayLength').textContent = length + ' cm';
+            document.getElementById('displayWidth').textContent = width + ' cm';
+            document.getElementById('displayHeight').textContent = height + ' cm';
+            document.getElementById('displayWeight').textContent = weight + ' kg';
+
+            // Check each transporter
+            const results = [];
+            transporters.forEach(transporter => {
+                const result = checkTransporter(transporter, length, width, height, weight);
+                results.push(result);
+            });
+
+            // Display transporter results
+            const resultsHTML = results.map(result => createTransporterCard(result)).join('');
+            document.getElementById('transporterResults').innerHTML = resultsHTML;
+
+            // Display recommendations
+            const compatible = results.filter(r => r.compatible);
+            displayRecommendations(compatible);
+
+            // Show results container
+            document.getElementById('resultsContainer').classList.add('show');
+
+            // Scroll to results
+            document.getElementById('resultsContainer').scrollIntoView({ behavior: 'smooth', block: 'start' });
+        }
+
+        function checkTransporter(transporter, length, width, height, weight) {
+            const result = {
+                name: transporter.name,
+                compatible: true,
+                issues: [],
+                details: [],
+                surcharges: []
+            };
+
+            // Check weight
+            if (weight > transporter.maxWeight) {
+                result.compatible = false;
+                result.issues.push(`Poids (${weight} kg) dépasse le maximum autorisé de ${transporter.maxWeight} kg`);
+            } else {
+                result.details.push(`Poids: ${weight} kg / ${transporter.maxWeight} kg ✓`);
+            }
+
+            // Check length
+            if (transporter.maxLength && length > transporter.maxLength) {
+                result.compatible = false;
+                result.issues.push(`Longueur (${length} cm) dépasse le maximum autorisé de ${transporter.maxLength} cm`);
+            } else if (transporter.maxLength) {
+                result.details.push(`Longueur: ${length} cm / ${transporter.maxLength} cm ✓`);
+            }
+
+            // Check width (GLS only)
+            if (transporter.maxWidth && width > transporter.maxWidth) {
+                result.compatible = false;
+                result.issues.push(`Largeur (${width} cm) dépasse le maximum autorisé de ${transporter.maxWidth} cm`);
+            } else if (transporter.maxWidth) {
+                result.details.push(`Largeur: ${width} cm / ${transporter.maxWidth} cm ✓`);
+            }
+
+            // Check height (GLS only)
+            if (transporter.maxHeight && height > transporter.maxHeight) {
+                result.compatible = false;
+                result.issues.push(`Hauteur (${height} cm) dépasse le maximum autorisé de ${transporter.maxHeight} cm`);
+            } else if (transporter.maxHeight) {
+                result.details.push(`Hauteur: ${height} cm / ${transporter.maxHeight} cm ✓`);
+            }
+
+            // Check perimeter (DPD and GLS)
+            if (transporter.maxPerimeter) {
+                const perimeter = 2 * height + 2 * width + length;
+                if (perimeter > transporter.maxPerimeter) {
+                    result.compatible = false;
+                    result.issues.push(`Périmètre (${perimeter.toFixed(1)} cm) dépasse le maximum autorisé de ${transporter.maxPerimeter} cm`);
+                    result.details.push(`Calcul: (2 × ${height}) + (2 × ${width}) + ${length} = ${perimeter.toFixed(1)} cm`);
+                } else {
+                    result.details.push(`Périmètre: ${perimeter.toFixed(1)} cm / ${transporter.maxPerimeter} cm ✓`);
+                    result.details.push(`Calcul: (2 × ${height}) + (2 × ${width}) + ${length} = ${perimeter.toFixed(1)} cm`);
+                }
+            }
+
+            // Check surcharges
+            if (transporter.type === 'standard' && result.compatible) {
+                // DPD Standard surcharges
+                if (length > transporter.longSurchargeThreshold && length <= transporter.maxLength) {
+                    result.surcharges.push(`Colis de longueur ${length} cm (>140cm): +${transporter.longSurchargeCost.toFixed(2)}€`);
+                }
+                if (weight >= 20 && weight <= 31.5) {
+                    const perimeter = 2 * height + 2 * width + length;
+                    if (perimeter > 250) {
+                        result.surcharges.push(`Colis hors norme (poids 20-30kg): +${transporter.overweightSurcharge.toFixed(2)}€`);
+                    }
+                }
+            } else if (transporter.type === 'relais' && !result.compatible) {
+                // DPD Point Relais - surcharge for overweight
+                if (weight > 20 && weight <= 30) {
+                    result.surcharges.push(`Colis hors norme (poids >20kg): +${transporter.overweightSurcharge.toFixed(2)}€`);
+                }
+            } else if (transporter.type === 'gls' && !result.compatible) {
+                // GLS - oversize surcharge
+                const perimeter = 2 * height + 2 * width + length;
+                if (perimeter > transporter.maxPerimeter || length > transporter.maxLength) {
+                    result.surcharges.push(`Colis hors gabarit: +${transporter.oversizeSurcharge.toFixed(2)}€`);
+                }
+            }
+
+            // Check sum (Mondial Relay)
+            if (transporter.maxSum) {
+                const sum = length + width + height;
+                if (sum > transporter.maxSum) {
+                    result.compatible = false;
+                    result.issues.push(`Somme des dimensions (${sum.toFixed(1)} cm) dépasse le maximum autorisé de ${transporter.maxSum} cm`);
+                    result.details.push(`Calcul: ${length} + ${width} + ${height} = ${sum.toFixed(1)} cm`);
+                } else {
+                    result.details.push(`Somme: ${sum.toFixed(1)} cm / ${transporter.maxSum} cm ✓`);
+                    result.details.push(`Calcul: ${length} + ${width} + ${height} = ${sum.toFixed(1)} cm`);
+                }
+            }
+
+            return result;
+        }
+
+        function createTransporterCard(result) {
+            const statusClass = result.compatible ? 'success' : 'error';
+            const statusIcon = result.compatible ? '✓' : '✗';
+            const statusText = result.compatible ? 'ACCEPTABLE' : 'REFUSÉ';
+
+            let detailsHTML = '';
+            if (result.compatible) {
+                detailsHTML = result.details.map(detail => 
+                    `<div class="detail-item">${detail}</div>`
+                ).join('');
+            } else {
+                detailsHTML = result.issues.map(issue => 
+                    `<div class="detail-item">❌ ${issue}</div>`
+                ).join('');
+                if (result.details.length > 0) {
+                    detailsHTML += '<div class="detail-item" style="margin-top: 12px;"><span class="detail-label">Détails techniques:</span></div>';
+                    detailsHTML += result.details.map(detail => 
+                        `<div class="detail-item" style="margin-left: 16px; font-size: 13px;">${detail}</div>`
+                    ).join('');
+                }
+            }
+
+            // Add surcharge notice if applicable
+            let surchargeHTML = '';
+            if (result.surcharges.length > 0) {
+                const totalSurcharge = result.surcharges.reduce((sum, surcharge) => {
+                    const match = surcharge.match(/\+([\d.]+)€/);
+                    return sum + (match ? parseFloat(match[1]) : 0);
+                }, 0);
+                
+                surchargeHTML = `
+                    <div class="surcharge-notice">
+                        <strong>⚠ Surcharge applicable</strong><br>
+                        ${result.surcharges.map(s => `<div style="margin-top: 4px;">• ${s}</div>`).join('')}
+                        <div style="margin-top: 8px; font-size: var(--font-size-base);">Total surcharge: <span class="surcharge-amount">+${totalSurcharge.toFixed(2)}€</span></div>
+                    </div>
+                `;
+            }
+
+            return `
+                <div class="transporter-card">
+                    <div class="transporter-header">
+                        <h3 class="transporter-name">${result.name}</h3>
+                        <span class="status-badge ${statusClass}">
+                            <span class="status-icon">${statusIcon}</span>
+                            ${statusText}
+                        </span>
+                    </div>
+                    <div class="transporter-details">
+                        ${detailsHTML}
+                        ${surchargeHTML}
+                    </div>
+                </div>
+            `;
+        }
+
+        function displayRecommendations(compatible) {
+            const recommendationsDiv = document.getElementById('recommendations');
+            
+            if (compatible.length === 0) {
+                recommendationsDiv.innerHTML = `
+                    <h3>Recommandations</h3>
+                    <p style="color: var(--color-text-secondary); margin-top: 12px;">
+                        ❌ Aucun transporteur ne peut accepter ce colis avec les dimensions actuelles. 
+                        Veuillez réduire les dimensions ou le poids de votre colis.
+                    </p>
+                `;
+            } else {
+                const listHTML = compatible.map(result => `<li>${result.name}</li>`).join('');
+                recommendationsDiv.innerHTML = `
+                    <h3>Transporteurs recommandés</h3>
+                    <ul class="recommendations-list">
+                        ${listHTML}
+                    </ul>
+                `;
+            }
+        }
+
+        // Converter functionality
+        document.getElementById('mmInput').addEventListener('input', function(e) {
+            const mm = parseFloat(e.target.value);
+            const result = document.getElementById('mmResult');
+            
+            if (isNaN(mm) || mm < 0) {
+                result.textContent = 'Entrez une valeur';
+            } else {
+                const cm = mm / 10;
+                result.textContent = `${mm} mm = ${cm.toFixed(2)} cm`;
+            }
+        });
+
+        document.getElementById('inchInput').addEventListener('input', function(e) {
+            const inches = parseFloat(e.target.value);
+            const result = document.getElementById('inchResult');
+            
+            if (isNaN(inches) || inches < 0) {
+                result.textContent = 'Entrez une valeur';
+            } else {
+                const cm = inches * 2.54;
+                result.textContent = `${inches} pouces = ${cm.toFixed(2)} cm`;
+            }
+        });
+    </script>
+</body>
+</html>
